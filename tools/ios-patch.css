@@ -1,0 +1,25 @@
+/* iOS WKWebView 适配补丁（覆盖在 functional-ear-trainer 原样式之上，原文件不动） */
+
+html, body {
+  background: #131315;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+/* 手机竖屏：修 grid 最小内容宽把 header/main 顶出视口（390 宽时右侧被裁） */
+@media (max-width: 720px) {
+  .screen-hub,
+  .screen-practice {
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    max-width: 100vw;
+    overflow-x: hidden;
+  }
+  .hub-header { max-width: 100%; padding-left: 10px; padding-right: 10px; }
+  .hub-brand { min-width: 0; flex: 1 1 auto; }
+  .brand-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hub-nav { max-width: 100%; }
+  .hub-body { max-width: 100%; overflow-x: hidden; }
+  .chapter-levels-grid { grid-template-columns: 1fr; }
+  .level-item, .level-desc { min-width: 0; overflow-wrap: anywhere; }
+}

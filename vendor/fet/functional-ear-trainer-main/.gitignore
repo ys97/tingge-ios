@@ -1,0 +1,27 @@
+# ---- Build output ----
+bin/
+obj/
+dist/
+publish/
+*.user
+*.suo
+
+# ---- Visual Studio / Rider ----
+.vs/
+.idea/
+*.DotSettings.user
+
+# ---- Node ----
+node_modules/
+npm-debug.log*
+
+# ---- OS junk ----
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# ---- Local secrets: never commit credentials ----
+.env
+.env.*
+*.token
+github-token.txt
