@@ -1,8 +1,15 @@
 import SwiftUI
 import WebKit
+import AVFoundation
 
 @main
 struct TingGeApp: App {
+    init() {
+        // 关键：默认类别是 ambient/soloAmbient，手机静音开关一开就没声音。
+        // 切成 .playback 后，WebAudio 不看静音开关，从扬声器出声。
+        AudioSession.configure()
+    }
+
     var body: some Scene {
         WindowGroup {
             WebScreen()
@@ -13,8 +20,25 @@ struct TingGeApp: App {
     }
 }
 
+enum AudioSession {
+    static func configure() {
+        let s = AVAudioSession.sharedInstance()
+        do {
+            try s.setCategory(.playback, mode: .default, options: [])
+            try s.setActive(true)
+        } catch {
+            // 配置失败也继续跑，页面里的 WebAudio 仍有默认行为
+        }
+        NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in
+            try? s.setActive(true)
+        }
+    }
+}
+
 struct WebScreen: UIViewRepresentable {
     func makeUIView(context: Context) -> WKWebView {
+        try? AVAudioSession.sharedInstance().setActive(true)
+
         let cfg = WKWebViewConfiguration()
         cfg.allowsInlineMediaPlayback = true
         cfg.mediaTypesRequiringUserActionForPlayback = []

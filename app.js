@@ -99,7 +99,23 @@
       if (this.master) this.master.gain.value = clamp(v / 100, 0, 1);
       save();
     },
-    resume() { if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {}); },
+    resume() { if (this.ctx && this.ctx.state !== 'running') this.ctx.resume().catch(() => {}); },
+
+    // iOS/WKWebView 专用：在用户手势里播一个 0 增益静音帧，把音频会话真正顶起来
+    unlock() {
+      try {
+        const c = this.init();
+        if (!this._unlocked) {
+          this._unlocked = true;
+          const b = c.createBuffer(1, 1, 22050);
+          const s = c.createBufferSource();
+          s.buffer = b;
+          s.connect(c.destination);
+          s.start(0);
+        }
+        this.resume();
+      } catch (e) {}
+    },
 
     load() {
       if (this.loading) return this.loading;
@@ -153,6 +169,7 @@
     // 播一个音：from 为相对 AudioContext 的延迟秒数
     note(midi, { at = 0, vel = 1, dur = null, fade = 0.25, roll = 0 } = {}) {
       if (!this.ready) return;
+      if (this.ctx && this.ctx.state !== 'running') this.ctx.resume().catch(() => {});
       const s = this.nearest(midi);
       const ctx = this.ctx;
       const t0 = ctx.currentTime + Math.max(0, at) + roll;
@@ -269,6 +286,7 @@
       const s = session; if (!s) return;
       this.clear();
       s.stage = 'playing';
+      Audio.unlock();
       renderPlay();
       const tTarget = playCadence(s.q.keyRoot, 0.16);
       playTarget(s.q.midi, tTarget);
@@ -575,8 +593,7 @@
   // ==================== 音频唤醒 ====================
   function ensureAudio() {
     try {
-      Audio.init();
-      Audio.resume();
+      Audio.unlock();
       if (!Audio.ready && !Audio.loading) Audio.load().catch(() => {});
     } catch (e) {}
   }
@@ -596,8 +613,10 @@
   function init() {
     buildKeys();
 
-    // 全局：第一次触摸就唤醒音频并预加载
+    // 全局：任意一次触摸/点击都唤醒音频并预加载（iOS 只为“手势内”的 resume 放行）
     document.addEventListener('pointerdown', ensureAudio, { capture: true });
+    document.addEventListener('touchstart', ensureAudio, { capture: true, passive: true });
+    document.addEventListener('click', ensureAudio, { capture: true });
 
     // 导航
     $('#tabbar').addEventListener('click', e => {

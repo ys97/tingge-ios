@@ -40,18 +40,18 @@ jobs:
           rm -rf out && mkdir -p out/Payload
           cp -R "$APP" out/Payload/TingGe.app
           cd out
-          zip -qry ../TingGe-v1.0.0-unsigned.ipa Payload
-          ls -la ../TingGe-v1.0.0-unsigned.ipa
+          zip -qry ../TingGe-v1.0.1-unsigned.ipa Payload
+          ls -la ../TingGe-v1.0.1-unsigned.ipa
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: TingGe-unsigned-ipa
-          path: TingGe-v1.0.0-unsigned.ipa
+          path: TingGe-v1.0.1-unsigned.ipa
 
       - name: Publish Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view v1.0.0 >/dev/null 2>&1 || gh release create v1.0.0 --title "听歌能弹 v1.0.0" --notes "TrollStore 安装用的未签名 IPA。内置 Salamander Grand Piano 采样（CC BY 3.0, Alexander Holm）。"
-          gh release upload v1.0.0 TingGe-v1.0.0-unsigned.ipa --clobber
+          gh release view v1.0.1 >/dev/null 2>&1 || gh release create v1.0.1 --title "听歌能弹 v1.0.1" --notes "TrollStore 安装用的未签名 IPA。内置 Salamander Grand Piano 采样（CC BY 3.0, Alexander Holm）。"
+          gh release upload v1.0.1 TingGe-v1.0.1-unsigned.ipa --clobber
