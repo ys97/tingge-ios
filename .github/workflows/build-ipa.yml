@@ -1,0 +1,57 @@
+name: Build TrollStore IPA
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build web assets (inline samples)
+        run: node tools/build_ios_web.js
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        working-directory: ios
+        run: xcodegen generate
+
+      - name: Build app (unsigned)
+        working-directory: ios
+        run: |
+          xcodebuild -project TingGe.xcodeproj -scheme TingGe -configuration Release -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="" \
+            build
+
+      - name: Package IPA
+        run: |
+          APP="ios/build/Build/Products/Release-iphoneos/TingGe.app"
+          test -f "$APP/Info.plist"
+          cp -R ios-build/web/. "$APP/"
+          rm -rf out && mkdir -p out/Payload
+          cp -R "$APP" out/Payload/TingGe.app
+          cd out
+          zip -qry ../TingGe-v1.0.0-unsigned.ipa Payload
+          ls -la ../TingGe-v1.0.0-unsigned.ipa
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TingGe-unsigned-ipa
+          path: TingGe-v1.0.0-unsigned.ipa
+
+      - name: Publish Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view v1.0.0 >/dev/null 2>&1 || gh release create v1.0.0 --title "听歌能弹 v1.0.0" --notes "TrollStore 安装用的未签名 IPA。内置 Salamander Grand Piano 采样（CC BY 3.0, Alexander Holm）。"
+          gh release upload v1.0.0 TingGe-v1.0.0-unsigned.ipa --clobber

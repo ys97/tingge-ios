@@ -1,0 +1,8 @@
+ios-build/
+ios/build/
+out/
+shots/
+*.zip
+.workbuddy/
+node_modules/
+*.xcuserstate

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="听歌能弹">
+  <meta name="theme-color" content="#0c0d10">
+  <meta name="format-detection" content="telephone=no">
+  <title>听歌能弹</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+  <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+</head>
+<body>
+<div id="app">
+  <main id="main">
+
+    <!-- ============ 今日 ============ -->
+    <section class="view active" id="view-home">
+      <header class="vhead">
+        <div>
+          <div class="brand">听歌能弹</div>
+          <div class="sub" id="homeDate">—</div>
+        </div>
+        <div class="chip-streak" id="homeStreak">连续 0 天</div>
+      </header>
+
+      <div class="card hero">
+        <div class="ring-wrap">
+          <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="ring-bg" cx="60" cy="60" r="50"></circle>
+            <circle class="ring-fg" id="ringFg" cx="60" cy="60" r="50"></circle>
+          </svg>
+          <div class="ring-num"><b id="todayNum">0</b><span>/ 12 题</span></div>
+        </div>
+        <div class="hero-side">
+          <div class="hs-item"><span>今日正确率</span><b id="todayAcc">—</b></div>
+          <div class="hs-item"><span>累计练耳</span><b id="totalNum">0 题</b></div>
+        </div>
+      </div>
+
+      <div class="card lvcard">
+        <div class="eyebrow">当前等级 <span id="lvProgressText">1 / 5</span></div>
+        <div class="lvname" id="lvName">L1 · C 大调 · 1–5 级</div>
+        <div class="lvdesc" id="lvDesc">固定 C 调，先把 do 到 sol 听成条件反射。</div>
+        <div class="dots" id="lvDots"></div>
+      </div>
+
+      <button class="cta" id="ctaStart">开始今日练习</button>
+    </section>
+
+    <!-- ============ 训练 ============ -->
+    <section class="view" id="view-train">
+      <div id="trStart">
+        <div class="eyebrow">选择等级</div>
+        <div class="chips" id="lvChips"></div>
+        <div class="card lvinfo" id="lvInfo"></div>
+        <button class="cta" id="btnStartRound">开始 12 题一轮</button>
+      </div>
+
+      <div id="trPlay" class="hidden">
+        <div class="tr-bar">
+          <span id="trProg">第 1 / 12 题</span>
+          <span id="trLevelTag" class="tag">L1</span>
+          <span id="trCombo" class="combo"></span>
+        </div>
+
+        <div class="stage" id="stage">
+          <div class="pulse" id="pulse" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="prompt" id="prompt">准备…</div>
+          <div class="verdict" id="verdict"></div>
+        </div>
+
+        <div class="keys" id="keys" aria-label="音级琴键"></div>
+
+        <div class="tr-actions">
+          <button class="ghost" id="btnReplay">再听一次</button>
+          <button class="ghost" id="btnCadence">重听定调</button>
+          <button class="ghost next" id="btnNext">下一题</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 我的 ============ -->
+    <section class="view" id="view-me">
+      <header class="vhead">
+        <div>
+          <div class="h2">我的</div>
+          <div class="sub">耳朵的成长记录</div>
+        </div>
+      </header>
+
+      <div class="card">
+        <div class="card-t">各音级正确率</div>
+        <div id="degStats" class="deg-stats"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-t">最近 14 天</div>
+        <div id="daysChart" class="days-chart"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-t">设置</div>
+        <div class="set-row">
+          <span>主和弦节奏</span>
+          <div class="seg" id="segSpeed">
+            <button data-v="normal">标准</button>
+            <button data-v="slow">慢速</button>
+          </div>
+        </div>
+        <div class="set-row">
+          <span>目标音尾音</span>
+          <div class="seg" id="segTail">
+            <button data-v="short">短尾音</button>
+            <button data-v="full">自然延音</button>
+          </div>
+        </div>
+        <div class="set-row">
+          <span>音量</span>
+          <input type="range" id="rngVol" min="0" max="100" step="1" value="88">
+        </div>
+      </div>
+
+      <div class="card about">
+        <div class="card-t">关于</div>
+        <p>音源：Salamander Grand Piano v3（Yamaha C5，Alexander Holm 录制，CC BY 3.0）。30 个真实录音采样，其余键位由相邻采样微调补全。</p>
+        <p>训练法：功能听音——先听主和弦（I–V–I）建立调性，再听一个音，判断它是第几级（do re mi…）。</p>
+        <p class="dim">版本 0.1 · 数据只存在这台设备上</p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabbar" id="tabbar">
+    <button data-tab="home" class="on">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      <span>今日</span>
+    </button>
+    <button data-tab="train">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17V6l10-2v11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="6.5" cy="17.5" r="2.5" fill="currentColor"/><circle cx="16.5" cy="15.5" r="2.5" fill="currentColor"/></svg>
+      <span>训练</span>
+    </button>
+    <button data-tab="me">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V5M19 20v-10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      <span>我的</span>
+    </button>
+  </nav>
+</div>
+
+<!-- 结算浮层 -->
+<div class="overlay hidden" id="overlay">
+  <div class="sheet" id="overlayBody"></div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
