@@ -40,9 +40,13 @@ const headInject = `  <meta name="apple-mobile-web-app-capable" content="yes">
 </head>`;
 if (!html.includes('</head>')) throw new Error('</head> not found');
 html = html.replace('</head>', headInject);
+if (html.includes('<script src="app.js"></script>')) {
+  html = html.replace('<script src="app.js"></script>', '<script src="app.js"></script>\n  <script src="ios-unlock.js"></script>');
+}
 fs.writeFileSync(path.join(OUT, 'index.html'), html, 'utf8');
 
 fs.copyFileSync(path.join(ROOT, 'tools', 'ios-patch.css'), path.join(OUT, 'ios-patch.css'));
+fs.copyFileSync(path.join(ROOT, 'tools', 'ios-unlock.js'), path.join(OUT, 'ios-unlock.js'));
 
 fs.mkdirSync(path.join(OUT, 'icons'), { recursive: true });
 for (const f of fs.readdirSync(path.join(ROOT, 'icons'))) {
