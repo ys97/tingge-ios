@@ -29,6 +29,7 @@ enum AudioSession {
             // 配置失败仍继续：页面内 WebAudio 有默认行为
         }
         NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in
+            try? s.setCategory(.playback, mode: .default, options: [])
             try? s.setActive(true)
         }
     }
@@ -165,7 +166,7 @@ struct WebScreen: UIViewRepresentable {
         cfg.allowsInlineMediaPlayback = true
         cfg.mediaTypesRequiringUserActionForPlayback = []
         cfg.userContentController.addUserScript(
-            WKUserScript(source: "window.__TG_IOS__ = true;", injectionTime: .atDocumentStart, forMainFrameOnly: true)
+            WKUserScript(source: "window.__TG_IOS__ = true; try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}", injectionTime: .atDocumentStart, forMainFrameOnly: true)
         )
 
         let wv = WKWebView(frame: .zero, configuration: cfg)
@@ -209,6 +210,11 @@ struct WebScreen: UIViewRepresentable {
                 return
             }
             decisionHandler(.allow)
+        }
+
+        // WebContent 进程被系统回收（如音频断言失败/内存不足）时自动重载，避免白屏无响应
+        func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+            webView.reload()
         }
 
         // 页面里的 alert 不弹系统框，避免误触阻塞

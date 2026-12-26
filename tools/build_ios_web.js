@@ -31,22 +31,29 @@ copyDir(SRC, OUT, name => name === 'proto');
 let html = fs.readFileSync(path.join(OUT, 'index.html'), 'utf8');
 if (!/<meta name="viewport"[^>]*>/.test(html)) throw new Error('viewport meta not found');
 html = html.replace(/<meta name="viewport"[^>]*>/, '<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">');
+html = html.replace('<html lang="en">', '<html lang="zh-CN">');
+html = html.replace(/<title>Functional Ear Trainer<\/title>/, '<title>听歌能弹</title>');
 const headInject = `  <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#131315">
+  <link rel="icon" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="stylesheet" href="ios-patch.css">
+  <script src="ios-unlock.js"></script>
+  <script src="ios-zh.js"></script>
 </head>`;
 if (!html.includes('</head>')) throw new Error('</head> not found');
 html = html.replace('</head>', headInject);
-if (html.includes('<script src="app.js"></script>')) {
-  html = html.replace('<script src="app.js"></script>', '<script src="app.js"></script>\n  <script src="ios-unlock.js"></script>');
-}
+// 旧版把解锁脚本放在 app.js 之后，改为在 <head> 最前面（才能先打补丁再建 AudioContext）
+html = html.replace(/\s*<script src="ios-unlock.js"><\/script>\s*(?=<\/body>)/, '');
 fs.writeFileSync(path.join(OUT, 'index.html'), html, 'utf8');
 
 fs.copyFileSync(path.join(ROOT, 'tools', 'ios-patch.css'), path.join(OUT, 'ios-patch.css'));
-fs.copyFileSync(path.join(ROOT, 'tools', 'ios-unlock.js'), path.join(OUT, 'ios-unlock.js'));
+const silentUri = fs.readFileSync(path.join(ROOT, 'tools', 'silent-wav.b64'), 'utf8').trim();
+const unlockSrc = fs.readFileSync(path.join(ROOT, 'tools', 'ios-unlock.js'), 'utf8').replace('__SILENT_URI__', silentUri);
+fs.writeFileSync(path.join(OUT, 'ios-unlock.js'), unlockSrc, 'utf8');
+fs.copyFileSync(path.join(ROOT, 'tools', 'ios-zh.js'), path.join(OUT, 'ios-zh.js'));
 
 fs.mkdirSync(path.join(OUT, 'icons'), { recursive: true });
 for (const f of fs.readdirSync(path.join(ROOT, 'icons'))) {

@@ -6,3 +6,5 @@ shots/
 .workbuddy/
 node_modules/
 *.xcuserstate
+
+*.ipa
