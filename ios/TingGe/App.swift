@@ -162,14 +162,19 @@ struct WebScreen: UIViewRepresentable {
     func makeUIView(context: Context) -> WKWebView {
         try? AVAudioSession.sharedInstance().setActive(true)
 
+        // 宿主会话再声明一次（App.init 阶段可能过早）
+        AudioSession.configure()
+
         let cfg = WKWebViewConfiguration()
         cfg.allowsInlineMediaPlayback = true
         cfg.mediaTypesRequiringUserActionForPlayback = []
+        cfg.userContentController.add(NativePiano.shared, name: "tgAudio")
         cfg.userContentController.addUserScript(
             WKUserScript(source: "window.__TG_IOS__ = true; try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}", injectionTime: .atDocumentStart, forMainFrameOnly: true)
         )
 
         let wv = WKWebView(frame: .zero, configuration: cfg)
+        NativePiano.shared.attachWebView(wv)
         wv.isOpaque = false
         wv.backgroundColor = UIColor(red: 0x13 / 255.0, green: 0x13 / 255.0, blue: 0x15 / 255.0, alpha: 1)
         wv.scrollView.bounces = false

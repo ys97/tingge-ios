@@ -26,12 +26,15 @@ function copyDir(from, to, skip) {
 }
 
 rmrf(OUT);
-copyDir(SRC, OUT, name => name === 'proto');
+// iOS 版发声改由 Swift NativePiano 播放 samples/*.mp3，
+// 不再加载 WebAudioFont / MIDI.js 的 4.7MB 采样表，启动更快、包更小。
+copyDir(SRC, OUT, name => name === 'proto' || name === 'vendor');
 
 let html = fs.readFileSync(path.join(OUT, 'index.html'), 'utf8');
 if (!/<meta name="viewport"[^>]*>/.test(html)) throw new Error('viewport meta not found');
 html = html.replace(/<meta name="viewport"[^>]*>/, '<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">');
 html = html.replace('<html lang="en">', '<html lang="zh-CN">');
+html = html.replace(/\s*<script src="vendor\/[^"]+"><\/script>/g, '');
 html = html.replace(/<title>Functional Ear Trainer<\/title>/, '<title>听歌能弹</title>');
 const headInject = `  <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -41,6 +44,7 @@ const headInject = `  <meta name="apple-mobile-web-app-capable" content="yes">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="stylesheet" href="ios-patch.css">
   <script src="ios-unlock.js"></script>
+  <script src="ios-native-audio.js"></script>
   <script src="ios-zh.js"></script>
 </head>`;
 if (!html.includes('</head>')) throw new Error('</head> not found');
@@ -59,8 +63,12 @@ fs.copyFileSync(path.join(ROOT, 'tools', 'ios-patch.css'), path.join(OUT, 'ios-p
 const silentUri = fs.readFileSync(path.join(ROOT, 'tools', 'silent-wav.b64'), 'utf8').trim();
 const unlockSrc = fs.readFileSync(path.join(ROOT, 'tools', 'ios-unlock.js'), 'utf8').replace('__SILENT_URI__', silentUri);
 fs.writeFileSync(path.join(OUT, 'ios-unlock.js'), unlockSrc, 'utf8');
+fs.copyFileSync(path.join(ROOT, 'tools', 'ios-native-audio.js'), path.join(OUT, 'ios-native-audio.js'));
 fs.copyFileSync(path.join(ROOT, 'tools', 'ios-zh.js'), path.join(OUT, 'ios-zh.js'));
 fs.copyFileSync(path.join(ROOT, 'tools', 'ios-tutor.js'), path.join(OUT, 'ios-tutor.js'));
+
+// 原生 AVAudioEngine 使用的 Salamander 真实钢琴采样（30 个 MP3，约 2MB）
+copyDir(path.join(ROOT, 'samples'), path.join(OUT, 'samples'));
 
 fs.mkdirSync(path.join(OUT, 'icons'), { recursive: true });
 for (const f of fs.readdirSync(path.join(ROOT, 'icons'))) {
