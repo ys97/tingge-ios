@@ -51,18 +51,18 @@ jobs:
           rm -rf out && mkdir -p out/Payload
           cp -R "$APP" out/Payload/TingGe.app
           cd out
-          zip -qry ../TingGe-v1.4.0-unsigned.ipa Payload
-          ls -la ../TingGe-v1.4.0-unsigned.ipa
+          zip -qry ../TingGe-v1.4.2-unsigned.ipa Payload
+          ls -la ../TingGe-v1.4.2-unsigned.ipa
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: TingGe-unsigned-ipa
-          path: TingGe-v1.4.0-unsigned.ipa
+          path: TingGe-v1.4.2-unsigned.ipa
 
       - name: Publish Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view v1.4.0 >/dev/null 2>&1 || gh release create v1.4.0 --title "听歌能弹 v1.4.0（换成 ear_training 现成零基础关卡）" --notes "TrollStore 用的未签名 IPA。训练主体全部改用 GitHub 现成项目 bunny-house/ear_training 的源码：Level 0 高低音辨别起步，Level 1 C 大调单音，逐步到双音/三音序列与短旋律听写，内置《小星星》《两只老虎》《生日快乐》《送别》《茉莉花》等中文歌曲旋律库；题目与提示沿用原项目中文文案。彻底移除 functional-ear-trainer 的 48 关和弦定调与自写教学层。仅做两处工程适配：发声接到 Swift 原生 AVAudioPlayer（30 个真实钢琴采样），以及 App 风格大字号外观。"
-          gh release upload v1.4.0 TingGe-v1.4.0-unsigned.ipa --clobber
+          gh release view v1.4.2 >/dev/null 2>&1 || gh release create v1.4.2 --title "听歌能弹 v1.4.2（全页面排版修复 + 出题防连抽）" --notes "TrollStore 用的未签名 IPA。训练主体全部改用 GitHub 现成项目 bunny-house/ear_training 的源码：Level 0 高低音辨别起步，Level 1 C 大调单音，逐步到双音/三音序列与短旋律听写，内置《小星星》《两只老虎》《生日快乐》《送别》《茉莉花》等中文歌曲旋律库；题目与提示沿用原项目中文文案。彻底移除 functional-ear-trainer 的 48 关和弦定调与自写教学层。仅做两处工程适配：发声接到 Swift 原生 AVAudioPlayer（30 个真实钢琴采样），以及 App 风格大字号外观。v1.4.2 修复菜单节点文字溢出、介绍页返回键跑出屏幕、顶栏换行错乱、半音阶琴键标签裁切；并让相邻两局首题不重复。"
+          gh release upload v1.4.2 TingGe-v1.4.2-unsigned.ipa --clobber

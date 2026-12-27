@@ -159,6 +159,29 @@ const shuffleContext = ref({
   semitones: { shuffledArray: null, shuffleIndex: 0 }
 });
 
+const resetShuffleContext = () => {
+  shuffleContext.value = {
+    notes: { shuffledArray: null, shuffleIndex: 0 },
+    blackNotes: { shuffledArray: null, shuffleIndex: 0 },
+    whiteNotes: { shuffledArray: null, shuffleIndex: 0 },
+    melodies: { shuffledArray: null, shuffleIndex: 0 },
+    whiteKeys: { shuffledArray: null, shuffleIndex: 0 },
+    semitones: { shuffledArray: null, shuffleIndex: 0 }
+  };
+};
+
+// 相邻两局的第 1 题不重复（仍完全使用原项目的洗牌出题）
+const lastSessionFirst = ref('');
+const currentRoundSignature = () => {
+  if (currentLevel.value === 0) {
+    return `pitch:${pitchPair.value.first?.toFixed(2)}-${pitchPair.value.second?.toFixed(2)}`;
+  }
+  if (targetSequence.value && targetSequence.value.length) {
+    return `seq:${currentRootFreq.value.toFixed(2)}:${targetSequence.value.join(',')}`;
+  }
+  return `note:${currentRootFreq.value.toFixed(2)}:${referenceNote.value || ''}:${targetNote.value}`;
+};
+
 // 完成的关卡列表（从 localStorage 读取）
 const STORAGE_KEY = 'ear_training_completed_levels';
 const loadCompletedLevels = () => {
@@ -243,14 +266,7 @@ const startGame = () => {
   gameState.value = 'playing';
   timerRunning.value = true;
   // 重置洗牌上下文
-  shuffleContext.value = {
-    notes: { shuffledArray: null, shuffleIndex: 0 },
-    blackNotes: { shuffledArray: null, shuffleIndex: 0 },
-    whiteNotes: { shuffledArray: null, shuffleIndex: 0 },
-    melodies: { shuffledArray: null, shuffleIndex: 0 },
-    whiteKeys: { shuffledArray: null, shuffleIndex: 0 },
-    semitones: { shuffledArray: null, shuffleIndex: 0 }
-  };
+  resetShuffleContext();
   startRound();
 };
 
@@ -258,13 +274,9 @@ const restart = () => {
   startGame();
 };
 
-const startRound = () => {
-  selectedNote.value = null;
-  userSequence.value = [];
-  statusText.value = '准备好...';
-  
+const generateRoundContent = () => {
   const config = currentLevelConfig.value;
-  
+
   // 决定根音频率
   if (currentLevel.value === 8) {
     // Level 8: 随机根音 (Movable Do) - 使用洗牌算法
@@ -310,7 +322,24 @@ const startRound = () => {
   else {
     generateTargetNote();
   }
-  
+};
+
+const startRound = () => {
+  selectedNote.value = null;
+  userSequence.value = [];
+  statusText.value = '准备好...';
+
+  generateRoundContent();
+  // 相邻两局首题不重复：若与上一局首题相同，重新洗牌再抽一次
+  if (currentRound.value === 1 && lastSessionFirst.value &&
+      currentRoundSignature() === lastSessionFirst.value) {
+    resetShuffleContext();
+    generateRoundContent();
+  }
+  if (currentRound.value === 1) {
+    lastSessionFirst.value = currentRoundSignature();
+  }
+
   setTimeout(() => {
     playSequence();
   }, 500);
