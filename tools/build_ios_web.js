@@ -47,6 +47,12 @@ if (!html.includes('</head>')) throw new Error('</head> not found');
 html = html.replace('</head>', headInject);
 // 旧版把解锁脚本放在 app.js 之后，改为在 <head> 最前面（才能先打补丁再建 AudioContext）
 html = html.replace(/\s*<script src="ios-unlock.js"><\/script>\s*(?=<\/body>)/, '');
+// 教学层必须排在 app.js 之后（它要包 earTrainerApp 的方法）
+if (!html.includes('<script src="app.js"></script>')) throw new Error('app.js script tag not found');
+html = html.replace(
+  '<script src="app.js"></script>',
+  '<script src="app.js"></script>\n  <script src="ios-tutor.js"></script>'
+);
 fs.writeFileSync(path.join(OUT, 'index.html'), html, 'utf8');
 
 fs.copyFileSync(path.join(ROOT, 'tools', 'ios-patch.css'), path.join(OUT, 'ios-patch.css'));
@@ -54,6 +60,7 @@ const silentUri = fs.readFileSync(path.join(ROOT, 'tools', 'silent-wav.b64'), 'u
 const unlockSrc = fs.readFileSync(path.join(ROOT, 'tools', 'ios-unlock.js'), 'utf8').replace('__SILENT_URI__', silentUri);
 fs.writeFileSync(path.join(OUT, 'ios-unlock.js'), unlockSrc, 'utf8');
 fs.copyFileSync(path.join(ROOT, 'tools', 'ios-zh.js'), path.join(OUT, 'ios-zh.js'));
+fs.copyFileSync(path.join(ROOT, 'tools', 'ios-tutor.js'), path.join(OUT, 'ios-tutor.js'));
 
 fs.mkdirSync(path.join(OUT, 'icons'), { recursive: true });
 for (const f of fs.readdirSync(path.join(ROOT, 'icons'))) {

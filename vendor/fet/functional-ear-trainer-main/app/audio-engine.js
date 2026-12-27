@@ -204,13 +204,17 @@ class FunctionalAudioEngine {
       gain.gain.setValueAtTime(velocity, t);
       if (duration) {
         gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
-        src.stop(t + duration + 0.08);
       }
       src.connect(gain);
       gain.connect(this.compressor);
+      // TG_FIX: 必须先 start() 再 stop()，否则抛 InvalidStateError 且该音根本不发声（原版先 stop 后 start 的 bug）
       src.start(t);
+      if (duration) src.stop(t + duration + 0.08);
       this.sampleActiveSources.add(src);
       src.onended = () => this.sampleActiveSources.delete(src);
+      // 记录最近一次采样音的起音时间与音高，便于验收脚本核对（不影响播放）
+      this._tgLastSample = { midi, at: t, dur: duration, vel: velocity };
+      this._tgSampleCount = (this._tgSampleCount || 0) + 1;
     });
   }
 

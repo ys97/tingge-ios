@@ -40,18 +40,18 @@ jobs:
           rm -rf out && mkdir -p out/Payload
           cp -R "$APP" out/Payload/TingGe.app
           cd out
-          zip -qry ../TingGe-v1.1.1-unsigned.ipa Payload
-          ls -la ../TingGe-v1.1.1-unsigned.ipa
+          zip -qry ../TingGe-v1.2.0-unsigned.ipa Payload
+          ls -la ../TingGe-v1.2.0-unsigned.ipa
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: TingGe-unsigned-ipa
-          path: TingGe-v1.1.1-unsigned.ipa
+          path: TingGe-v1.2.0-unsigned.ipa
 
       - name: Publish Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view v1.1.1 >/dev/null 2>&1 || gh release create v1.1.1 --title "听歌能弹 v1.1.1（中文界面 + 发声修复）" --notes "TrollStore 用的未签名 IPA。训练内容融合 functional-ear-trainer（GPL-3.0，dengyiyang121），48 关两套课纲 + 7 音色；内置 Salamander Grand Piano（CC BY 3.0, Alexander Holm）与 FluidR3 采样。"
-          gh release upload v1.1.1 TingGe-v1.1.1-unsigned.ipa --clobber
+          gh release view v1.2.0 >/dev/null 2>&1 || gh release create v1.2.0 --title "听歌能弹 v1.2.0（新手起步 + 示范教学 + 采样音色修复）" --notes "TrollStore 用的未签名 IPA。训练内容融合 functional-ear-trainer（GPL-3.0，dengyiyang121），48 关两套课纲 + 7 音色；修了原版 Recorded Grand Piano 采样「先 stop 后 start」导致不发声的 bug，默认改用真实录音钢琴采样；首页新增「新手起步」三阶入口与 3 题示范 + 答错自动示范解决。"
+          gh release upload v1.2.0 TingGe-v1.2.0-unsigned.ipa --clobber
