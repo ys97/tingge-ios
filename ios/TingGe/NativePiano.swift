@@ -18,6 +18,7 @@ final class NativePiano: NSObject, WKScriptMessageHandler {
     private var nextVoice = 0
     private var bufferCache: [Int: AVAudioPCMBuffer] = [:]
     private var samplesAvailable = 0
+    private var sessionActive = false
     private var lastError = ""
     private var volume: Float = 0.95
     private weak var webView: WKWebView?
@@ -82,7 +83,9 @@ final class NativePiano: NSObject, WKScriptMessageHandler {
         do {
             try s.setCategory(.playback, mode: .default, options: [])
             try s.setActive(true)
+            sessionActive = true
         } catch {
+            sessionActive = false
             lastError = "session: \(error.localizedDescription)"
         }
         if !engine.isRunning {
@@ -139,7 +142,7 @@ final class NativePiano: NSObject, WKScriptMessageHandler {
         let lead = 0.02 + max(0, delay)
         let when = AVAudioTime(hostTime: base + UInt64(lead * ticksPerSecond))
 
-        v.player.volume = velocity * volume
+        v.player.volume = Float(velocity) * volume
         v.player.scheduleBuffer(buffer, at: when, options: [], completionHandler: nil)
         v.player.play(at: when)
     }
@@ -192,7 +195,7 @@ final class NativePiano: NSObject, WKScriptMessageHandler {
         let info: [String: Any] = [
             "engine": engine.isRunning ? "running" : "stopped",
             "category": s.category.rawValue,
-            "active": s.isActive,
+            "active": sessionActive,
             "samples": samplesAvailable,
             "voices": voices.count,
             "deviceVolume": s.outputVolume,
