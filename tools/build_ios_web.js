@@ -47,7 +47,9 @@ html = html.replace('</head>', headInject);
 fs.writeFileSync(path.join(OUT, 'index.html'), html, 'utf8');
 
 fs.copyFileSync(path.join(ROOT, 'tools', 'ios-app-v2.css'), path.join(OUT, 'ios-app-v2.css'));
-copyDir(path.join(ROOT, 'samples'), path.join(OUT, 'samples'));
+fs.copyFileSync(path.join(ROOT, 'ATTRIBUTION.md'), path.join(OUT, 'ATTRIBUTION.md'));
+// v1.5.0：换成 Splendid Grand Piano（AKAI Steinway，公有领域）精选采样
+copyDir(path.join(ROOT, 'piano_samples'), path.join(OUT, 'piano_samples'));
 
 let total = 0, count = 0;
 (function walk(d) {

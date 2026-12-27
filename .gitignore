@@ -8,3 +8,5 @@ node_modules/
 *.xcuserstate
 
 *.ipa
+vendor/splendid_piano/
+splendid_mf.txt

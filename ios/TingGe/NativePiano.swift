@@ -1,14 +1,20 @@
 import AVFoundation
 import WebKit
 
-/// 原生钢琴音频引擎（v1.3.1 简化稳定版）。
-/// 用 AVAudioPlayer 直接播放包内 samples/*.mp3（Salamander Grand Piano，CC BY 3.0），
-/// 不构建 AVAudioEngine 节点图、不预解码常驻内存，避免启动阻塞与节点图异常闪退。
+/// 原生钢琴音频引擎（v1.5.0）。
+/// 使用 GitHub 公有领域音源 sfzinstruments/SplendidGrandPiano（AKAI Steinway 音乐会三角钢琴，
+/// MF 力度层）精选的 37 个 48kHz/192kbps M4A 采样，覆盖 MIDI 48..96 共 49 个半音。
+/// 37 个半音为精确原音播放（零变速），仅 12 个半音需 ±1 半音微调，彻底消除大幅变速带来的杂音。
 /// 发声完全在宿主 App 进程，绕开 WKWebView 的 WebAudio 通道。
 final class NativePiano: NSObject, WKScriptMessageHandler {
     static let shared = NativePiano()
 
-    private var sampleURLs: [Int: URL] = [:]
+    private struct Sample {
+        let url: URL
+        let shift: Int
+    }
+
+    private var sampleMap: [Int: Sample] = [:]
     private var activePlayers: [AVAudioPlayer] = []
     private var pendingItems: [DispatchWorkItem] = []
     private var sessionReady = false
@@ -25,20 +31,17 @@ final class NativePiano: NSObject, WKScriptMessageHandler {
         webView = wv
     }
 
-    /// 只登记文件路径，不做解码（解码交给 AVAudioPlayer 按需流式进行）
+    /// 读取打包内的 mapping.json，只登记路径不做解码（解码交给 AVAudioPlayer 按需流式进行）
     private func discoverSamples() {
-        guard let dir = Bundle.main.resourceURL?.appendingPathComponent("samples"),
-              let files = try? FileManager.default.contentsOfDirectory(atPath: dir.path) else { return }
-        let pitchClass: [String: Int] = [
-            "C": 0, "Cs": 1, "D": 2, "Ds": 3, "E": 4, "F": 5,
-            "Fs": 6, "G": 7, "Gs": 8, "A": 9, "As": 10, "B": 11
-        ]
-        for name in files where name.lowercased().hasSuffix(".mp3") {
-            let base = (name as NSString).deletingPathExtension
-            guard let oct = Int(base.suffix(1)),
-                  let pc = pitchClass[String(base.dropLast())] else { continue }
-            let midi = (oct + 1) * 12 + pc
-            sampleURLs[midi] = dir.appendingPathComponent(name)
+        guard let dir = Bundle.main.resourceURL?.appendingPathComponent("piano_samples") else { return }
+        guard let data = try? Data(contentsOf: dir.appendingPathComponent("mapping.json")),
+              let obj = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return }
+        for (key, value) in obj {
+            guard let midi = Int(key),
+                  let item = value as? [String: Any],
+                  let file = item["file"] as? String else { continue }
+            let shift = (item["shift"] as? NSNumber)?.intValue ?? 0
+            sampleMap[midi] = Sample(url: dir.appendingPathComponent(file), shift: shift)
         }
     }
 
@@ -62,7 +65,10 @@ final class NativePiano: NSObject, WKScriptMessageHandler {
 
     func play(midi: Int, dur: Double, vel: Double, delay: Double) {
         ensureSession()
-        let m = max(21, min(108, midi))
+        let keys = sampleMap.keys.sorted()
+        let lo = keys.first ?? 21
+        let hi = keys.last ?? 108
+        let m = max(lo, min(hi, midi))
         let velocity = max(0.05, min(1.0, Float(vel)))
         let wait = max(0, delay)
 
@@ -79,23 +85,34 @@ final class NativePiano: NSObject, WKScriptMessageHandler {
     }
 
     private func startPlayer(midi: Int, dur: Double, velocity: Float) {
-        // 找最近的真实钢琴采样（间隔最多 2 个半音）
-        var bestMidi = -1
-        var bestDist = Int.max
-        for k in sampleURLs.keys {
-            let d = abs(k - midi)
-            if d < bestDist { bestDist = d; bestMidi = k }
+        // 精确查表；只在采样音高与目标音差 1 半音时才做极轻微变速
+        var sample = sampleMap[midi]
+        var shift = 0
+        if sample == nil {
+            var bestMidi = -1
+            var bestDist = Int.max
+            for k in sampleMap.keys {
+                let d = abs(k - midi)
+                if d < bestDist { bestDist = d; bestMidi = k }
+            }
+            if bestMidi >= 0 {
+                sample = sampleMap[bestMidi]
+                shift = midi - bestMidi
+            }
+        } else {
+            shift = sample!.shift
         }
-        guard bestMidi >= 0, let url = sampleURLs[bestMidi] else {
+        guard let chosen = sample else {
             reportStatus()
             return
         }
 
         do {
-            let player = try AVAudioPlayer(contentsOf: url)
-            player.enableRate = true
-            // 变调同时轻微改变时长，最近采样最多偏 2 半音，听感自然
-            player.rate = Float(pow(2.0, Double(midi - bestMidi) / 12.0))
+            let player = try AVAudioPlayer(contentsOf: chosen.url)
+            if shift != 0 {
+                player.enableRate = true
+                player.rate = Float(pow(2.0, Double(shift) / 12.0))
+            }
             player.volume = velocity * masterVolume
             player.numberOfLoops = 0
             player.prepareToPlay()
@@ -140,8 +157,8 @@ final class NativePiano: NSObject, WKScriptMessageHandler {
             "engine": sessionReady ? "running" : "stopped",
             "category": s.category.rawValue,
             "active": sessionReady,
-            "samples": sampleURLs.count,
-            "voices": 16,
+            "samples": sampleMap.count,
+            "notes": sampleMap.count,
             "deviceVolume": s.outputVolume,
             "error": lastError
         ]
