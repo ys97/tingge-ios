@@ -14,7 +14,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Build web assets (inline samples)
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Build ear_training (upstream Vue source, native audio adapter)
+        working-directory: vendor/ear_training
+        run: |
+          npm ci
+          npm run build
+
+      - name: Build web assets
         run: node tools/build_ios_web.js
 
       - name: Install XcodeGen
@@ -40,18 +51,18 @@ jobs:
           rm -rf out && mkdir -p out/Payload
           cp -R "$APP" out/Payload/TingGe.app
           cd out
-          zip -qry ../TingGe-v1.3.1-unsigned.ipa Payload
-          ls -la ../TingGe-v1.3.1-unsigned.ipa
+          zip -qry ../TingGe-v1.4.0-unsigned.ipa Payload
+          ls -la ../TingGe-v1.4.0-unsigned.ipa
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: TingGe-unsigned-ipa
-          path: TingGe-v1.3.1-unsigned.ipa
+          path: TingGe-v1.4.0-unsigned.ipa
 
       - name: Publish Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view v1.3.1 >/dev/null 2>&1 || gh release create v1.3.1 --title "听歌能弹 v1.3.1（修复闪退 + App 风格大字 + 新手两步引导）" --notes "TrollStore 用的未签名 IPA。v1.3.1 三处大改：1) 原生发声改用 AVAudioPlayer 直接逐音播放 30 个 Salamander 真实钢琴采样，去掉 AVAudioEngine 节点图与启动预解码，修复 v1.3.0 闪退；音频会话在启动/前台/每次发声反复激活并回报真实错误。2) 全新 iPhone App 风格外观：大字号、大圆角卡片、大按钮、安全区适配。3) 新手两步引导：先听主和弦记 Do，再听目标音；第 0 阶底部只留 Do / Mi 两个超大按钮，大白话提示取代术语。训练内容仍基于 functional-ear-trainer（GPL-3.0）。"
-          gh release upload v1.3.1 TingGe-v1.3.1-unsigned.ipa --clobber
+          gh release view v1.4.0 >/dev/null 2>&1 || gh release create v1.4.0 --title "听歌能弹 v1.4.0（换成 ear_training 现成零基础关卡）" --notes "TrollStore 用的未签名 IPA。训练主体全部改用 GitHub 现成项目 bunny-house/ear_training 的源码：Level 0 高低音辨别起步，Level 1 C 大调单音，逐步到双音/三音序列与短旋律听写，内置《小星星》《两只老虎》《生日快乐》《送别》《茉莉花》等中文歌曲旋律库；题目与提示沿用原项目中文文案。彻底移除 functional-ear-trainer 的 48 关和弦定调与自写教学层。仅做两处工程适配：发声接到 Swift 原生 AVAudioPlayer（30 个真实钢琴采样），以及 App 风格大字号外观。"
+          gh release upload v1.4.0 TingGe-v1.4.0-unsigned.ipa --clobber

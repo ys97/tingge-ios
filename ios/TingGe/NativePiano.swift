@@ -166,6 +166,12 @@ final class NativePiano: NSObject, WKScriptMessageHandler {
             let vel = (body["vel"] as? NSNumber)?.doubleValue ?? 0.85
             let delay = (body["delay"] as? NSNumber)?.doubleValue ?? 0
             play(midi: midi, dur: dur, vel: vel, delay: delay)
+        case "freq":
+            let freq = (body["freq"] as? NSNumber)?.doubleValue ?? 261.63
+            let dur = (body["dur"] as? NSNumber)?.doubleValue ?? 1.2
+            let vel = (body["vel"] as? NSNumber)?.doubleValue ?? 0.9
+            let midi = 69.0 + 12.0 * log2(max(20.0, freq) / 440.0)
+            play(midi: Int(round(midi)), dur: dur, vel: vel, delay: 0)
         case "stop":
             stopAll()
         case "test":
