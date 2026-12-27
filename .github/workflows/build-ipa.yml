@@ -66,3 +66,14 @@ jobs:
         run: |
           gh release view v1.5.0 >/dev/null 2>&1 || gh release create v1.5.0 --title "听歌能弹 v1.5.0（Steinway 公有领域音源，消除杂音）" --notes "TrollStore 用的未签名 IPA。训练主体为 GitHub 现成项目 bunny-house/ear_training 的 Level 0-9 关卡、中文提示与中文歌曲旋律库；v1.4.2 起全页面排版修复、相邻两局首题不重复。v1.5.0 将发声采样整体换成 GitHub 公有领域音源 sfzinstruments/SplendidGrandPiano（AKAI Steinway 音乐会三角钢琴，MF 力度层）：MIDI 48-96 共 37 个 48kHz/192kbps M4A 采样，37 个半音零变速精确播放、12 个仅 +1 半音微调，转码预留 3 dB 余量避免 AAC 削波，彻底替换旧 30 个低码率 MP3 大幅变速方案，消除杂音。"
           gh release upload v1.5.0 TingGe-v1.5.0-unsigned.ipa --clobber
+
+      - name: Publish IPA to ipa branch (fast raw download)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          BLOB=$(git hash-object -w TingGe-v1.5.0-unsigned.ipa)
+          TREE=$(printf "100644 blob %s\tTingGe-v1.5.0-unsigned.ipa\n" "$BLOB" | git mktree)
+          COMMIT=$(printf "TingGe v1.5.0 unsigned IPA\n" | git commit-tree "$TREE")
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$COMMIT:refs/heads/ipa"
