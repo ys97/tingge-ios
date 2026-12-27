@@ -5,6 +5,8 @@ import Network
 
 @main
 struct TingGeApp: App {
+    @Environment(\.scenePhase) private var scenePhase
+
     init() {
         // 默认音频类别（ambient/soloAmbient）会被静音开关掐掉；.playback 则无视静音键
         AudioSession.configure()
@@ -16,21 +18,40 @@ struct TingGeApp: App {
                 .statusBar(hidden: true)
                 .preferredColorScheme(.dark)
         }
+        .onChange(of: scenePhase) { phase in
+            if phase == .active {
+                AudioSession.configure()
+                NativePiano.shared.refreshSession()
+            }
+        }
     }
 }
 
 enum AudioSession {
+    private static var observerInstalled = false
+
     static func configure() {
         let s = AVAudioSession.sharedInstance()
         do {
             try s.setCategory(.playback, mode: .default, options: [])
             try s.setActive(true)
+            NativePiano.shared.refreshSession()
         } catch {
-            // 配置失败仍继续：页面内 WebAudio 有默认行为
+            // 启动早期可能失败，等 scenePhase.active / 首次用户手势时再试
         }
+        guard !observerInstalled else { return }
+        observerInstalled = true
         NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in
-            try? s.setCategory(.playback, mode: .default, options: [])
-            try? s.setActive(true)
+            let sess = AVAudioSession.sharedInstance()
+            try? sess.setCategory(.playback, mode: .default, options: [])
+            try? sess.setActive(true)
+            NativePiano.shared.refreshSession()
+        }
+        NotificationCenter.default.addObserver(forName: UIApplication.willEnterForegroundNotification, object: nil, queue: .main) { _ in
+            let sess = AVAudioSession.sharedInstance()
+            try? sess.setCategory(.playback, mode: .default, options: [])
+            try? sess.setActive(true)
+            NativePiano.shared.refreshSession()
         }
     }
 }

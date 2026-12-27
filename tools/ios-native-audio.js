@@ -79,13 +79,15 @@
   window.__tgAudioStatus = function (s) {
     var el = document.getElementById('tg-audio-status');
     if (!el) return;
-    var ok = s.engine === 'running' && Number(s.samples) > 0 && !s.error;
+    var ok = s.active && Number(s.samples) > 0;
     el.className = 'tg-audio-status ' + (ok ? 'ok' : 'bad');
     if (ok) {
-      el.textContent = '已就绪 · ' + s.samples + ' 个真实钢琴采样 · 16 声部 · 音量 ' +
+      el.textContent = '声音已就绪 · ' + s.samples + ' 个真实钢琴采样 · 手机音量 ' +
         Math.round((Number(s.deviceVolume) || 0) * 100) + '%';
     } else {
-      el.textContent = '引擎状态：' + JSON.stringify(s);
+      el.textContent = '声音通道未就绪（采样 ' + Number(s.samples || 0) +
+        ' 个，手机音量 ' + Math.round((Number(s.deviceVolume) || 0) * 100) + '%）。' +
+        (s.error ? '原因：' + s.error : '请再点一次试听按钮。');
     }
   };
 

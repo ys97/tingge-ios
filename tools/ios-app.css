@@ -1,0 +1,252 @@
+/* 听歌能弹 · iPhone App 风格外观（v1.3.1）
+   覆盖在 functional-ear-trainer 原样式之上：大字号、大按钮、原生圆角与安全区。 */
+
+:root {
+  --tg-bg: #0f1013;
+  --tg-card: #1c1d22;
+  --tg-card2: #24262c;
+  --tg-line: #30323a;
+  --tg-text: #f5f4f0;
+  --tg-sub: #a4a3a0;
+  --tg-accent: #ff8a3d;
+  --tg-green: #34c77b;
+}
+
+html, body {
+  background: var(--tg-bg) !important;
+  color: var(--tg-text) !important;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif !important;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- 首页 ---------- */
+.hub-header {
+  padding-top: calc(env(safe-area-inset-top, 0px) + 14px) !important;
+  padding-bottom: 12px !important;
+  border-bottom: 1px solid var(--tg-line) !important;
+}
+.brand-name { font-size: 21px !important; font-weight: 800 !important; letter-spacing: .01em; }
+.brand-meta { font-size: 12px !important; }
+.hub-progress-summary { font-size: 14px !important; padding: 7px 12px !important; border-radius: 10px !important; }
+.btn-icon-only { width: 44px !important; height: 44px !important; border-radius: 12px !important; }
+.hub-nav {
+  gap: 4px !important;
+  padding: 5px !important;
+  border-radius: 14px !important;
+  background: var(--tg-card) !important;
+}
+.hub-tab {
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  padding: 11px 4px !important;
+  border-radius: 10px !important;
+  white-space: nowrap !important;
+}
+.hub-body { padding-top: 18px !important; padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 28px) !important; }
+.hub-section-title { font-size: 26px !important; font-weight: 800 !important; line-height: 1.25 !important; }
+.hub-section-sub { font-size: 15px !important; line-height: 1.5 !important; }
+
+.btn-solid, .btn-cta, .hub-section-bar .btn-solid {
+  min-height: 54px !important;
+  font-size: 18px !important;
+  font-weight: 800 !important;
+  border-radius: 14px !important;
+}
+
+/* 试听自检卡 */
+#tg-audio-test {
+  padding: 16px !important;
+  border-radius: 16px !important;
+  border-left: 4px solid var(--tg-green) !important;
+  margin-bottom: 16px !important;
+}
+#tg-audio-btn {
+  min-height: 58px !important;
+  font-size: 18px !important;
+  font-weight: 800 !important;
+  border-radius: 14px !important;
+  background: #2c8a61 !important;
+}
+#tg-audio-status { font-size: 13px !important; line-height: 1.5 !important; }
+
+/* 新手起步卡 */
+#tg-begin {
+  padding: 18px 16px !important;
+  border-radius: 18px !important;
+  border-left: 4px solid var(--tg-accent) !important;
+  margin-bottom: 22px !important;
+}
+#tg-begin .tg-kicker { font-size: 14px !important; }
+#tg-begin .tg-sub { font-size: 14px !important; line-height: 1.55 !important; }
+#tg-begin .tg-steps { gap: 10px !important; }
+#tg-begin .tg-step {
+  padding: 15px 14px !important;
+  border-radius: 14px !important;
+  min-height: 76px !important;
+  background: var(--tg-card2) !important;
+}
+#tg-begin .tg-no { font-size: 13px !important; padding: 5px 9px !important; }
+#tg-begin .tg-name { font-size: 18px !important; font-weight: 800 !important; }
+#tg-begin .tg-desc { font-size: 13px !important; }
+#tg-begin .tg-foot { font-size: 13px !important; line-height: 1.55 !important; }
+
+/* 关卡列表 */
+.level-item {
+  padding: 16px !important;
+  border-radius: 16px !important;
+  min-height: 88px !important;
+  background: var(--tg-card) !important;
+}
+.level-title, .level-item h3, .level-item .level-name { font-size: 18px !important; font-weight: 800 !important; }
+.level-desc, .level-item p { font-size: 13px !important; line-height: 1.5 !important; }
+.chapter-title, .chapter-header h2 { font-size: 20px !important; font-weight: 800 !important; }
+
+/* ---------- 练习页 ---------- */
+.practice-topbar {
+  padding-top: calc(env(safe-area-inset-top, 0px) + 10px) !important;
+  padding-bottom: 10px !important;
+  min-height: 64px !important;
+}
+.btn-back-hub, .btn-utility {
+  min-height: 44px !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  border-radius: 12px !important;
+  padding: 0 12px !important;
+}
+.practice-level-title { font-size: 16px !important; font-weight: 800 !important; }
+.practice-level-code { font-size: 14px !important; }
+.telemetry-key { font-size: 11px !important; }
+.telemetry-val { font-size: 15px !important; font-weight: 800 !important; }
+
+.practice-stage { padding-top: 8px !important; }
+.status-headline, #orb-main-label {
+  font-size: 46px !important;
+  font-weight: 800 !important;
+  line-height: 1.18 !important;
+}
+.status-subline, #orb-sub-label {
+  font-size: 17px !important;
+  line-height: 1.5 !important;
+  margin-top: 10px !important;
+}
+
+/* 隐藏原网页版「功能倾向…」天书说明和快捷键标记 */
+.resolution-header-row, #resolution-caption { display: none !important; }
+kbd { display: none !important; }
+
+.transport-bar { gap: 10px !important; padding: 10px 14px !important; }
+.transport-bar button {
+  min-height: 52px !important;
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  border-radius: 14px !important;
+}
+
+/* 琴键更大更好按 */
+.keybed-dock { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 10px) !important; }
+.piano-white-row { min-height: 132px !important; }
+.piano-key { min-height: 130px !important; }
+.key-shortcut-hint { display: none !important; }
+.piano-key .key-primary-label { font-size: 24px !important; font-weight: 800 !important; }
+.piano-key .key-secondary-label { font-size: 15px !important; font-weight: 700 !important; }
+
+/* ---------- 新手专属：两步引导 + 只显示可选大按钮 ---------- */
+.tg-guide-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 4px 16px 18px;
+}
+.tg-guide-step {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--tg-card);
+  border: 1px solid var(--tg-line);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--tg-sub);
+  transition: background .18s, border-color .18s, color .18s;
+}
+.tg-guide-step b {
+  flex: none;
+  width: 30px; height: 30px;
+  border-radius: 10px;
+  display: grid; place-items: center;
+  background: var(--tg-card2);
+  color: var(--tg-sub);
+  font-size: 16px;
+}
+.tg-guide-step.active {
+  background: rgba(255, 138, 61, .16);
+  border-color: var(--tg-accent);
+  color: #fff;
+}
+.tg-guide-step.active b { background: var(--tg-accent); color: #16120e; }
+.tg-guide-step.done { color: var(--tg-green); }
+.tg-guide-step.done b { background: rgba(52, 199, 123, .2); color: var(--tg-green); }
+
+.tg-guide-tip {
+  margin: 0 16px 8px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--tg-card);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--tg-sub);
+  text-align: center;
+}
+.tg-guide-tip b { color: #fff; }
+
+body.tg-beginner #btn-replay-cadence,
+body.tg-beginner #btn-hint-resolve,
+body.tg-beginner #btn-restart-session { display: none !important; }
+
+body.tg-beginner #resolution-nodes { display: none !important; }
+body.tg-beginner .piano-black-row { display: none !important; }
+
+/* 按阶次只保留可选大按钮（用 CSS 属性选择器，重建 DOM 后依然生效） */
+body.tg-beginner .piano-key[data-semitone="12"] { display: none !important; }
+body.tg-beginner[data-tg-degrees="0,4"] .piano-key:not([data-semitone="0"]):not([data-semitone="4"]) { display: none !important; }
+body.tg-beginner[data-tg-degrees="0,4,7"] .piano-key:not([data-semitone="0"]):not([data-semitone="4"]):not([data-semitone="7"]) { display: none !important; }
+body.tg-beginner[data-tg-degrees="0,2,4,5"] .piano-key:not([data-semitone="0"]):not([data-semitone="2"]):not([data-semitone="4"]):not([data-semitone="5"]) { display: none !important; }
+
+body.tg-beginner .piano-white-row {
+  display: flex !important;
+  gap: 12px !important;
+  padding: 12px 16px calc(env(safe-area-inset-bottom, 0px) + 12px) !important;
+  min-height: 168px !important;
+}
+body.tg-beginner .piano-key.tg-hide { display: none !important; }
+body.tg-beginner .piano-key:not(.tg-hide) {
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  height: 144px !important;
+  min-height: 144px !important;
+  border-radius: 18px !important;
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px !important;
+  background: #f3f1ec !important;
+  color: #171719 !important;
+  border: 0 !important;
+  box-shadow: 0 6px 0 #b9b6ae !important;
+}
+body.tg-beginner .piano-key:not(.tg-hide) .key-primary-label {
+  font-size: 32px !important;
+  font-weight: 900 !important;
+}
+body.tg-beginner .piano-key:not(.tg-hide) .key-secondary-label {
+  font-size: 18px !important;
+  font-weight: 800 !important;
+}
+body.tg-beginner .piano-key.active:not(.tg-hide),
+body.tg-beginner .piano-key.is-correct:not(.tg-hide) {
+  background: var(--tg-green) !important;
+  color: #0c1c13 !important;
+}

@@ -40,18 +40,18 @@ jobs:
           rm -rf out && mkdir -p out/Payload
           cp -R "$APP" out/Payload/TingGe.app
           cd out
-          zip -qry ../TingGe-v1.3.0-unsigned.ipa Payload
-          ls -la ../TingGe-v1.3.0-unsigned.ipa
+          zip -qry ../TingGe-v1.3.1-unsigned.ipa Payload
+          ls -la ../TingGe-v1.3.1-unsigned.ipa
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: TingGe-unsigned-ipa
-          path: TingGe-v1.3.0-unsigned.ipa
+          path: TingGe-v1.3.1-unsigned.ipa
 
       - name: Publish Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view v1.3.0 >/dev/null 2>&1 || gh release create v1.3.0 --title "听歌能弹 v1.3.0（原生发声引擎 · 彻底修无声）" --notes "TrollStore 用的未签名 IPA。v1.3.0 把发声从 WKWebView 的 WebAudio 整体迁移到 Swift 原生 AVAudioEngine，直接播放包内 30 个 Salamander 真实钢琴采样（16 声部，半音内音高微调，采样缺失时合成兜底），彻底绕开 WebView 无声问题。首页新增「🔊 点我试听声音（C·E·G）」自检按钮并实时显示引擎与采样状态。训练内容仍为 functional-ear-trainer（GPL-3.0）的 48 关两套课纲 + 新手起步三阶与示范教学。"
-          gh release upload v1.3.0 TingGe-v1.3.0-unsigned.ipa --clobber
+          gh release view v1.3.1 >/dev/null 2>&1 || gh release create v1.3.1 --title "听歌能弹 v1.3.1（修复闪退 + App 风格大字 + 新手两步引导）" --notes "TrollStore 用的未签名 IPA。v1.3.1 三处大改：1) 原生发声改用 AVAudioPlayer 直接逐音播放 30 个 Salamander 真实钢琴采样，去掉 AVAudioEngine 节点图与启动预解码，修复 v1.3.0 闪退；音频会话在启动/前台/每次发声反复激活并回报真实错误。2) 全新 iPhone App 风格外观：大字号、大圆角卡片、大按钮、安全区适配。3) 新手两步引导：先听主和弦记 Do，再听目标音；第 0 阶底部只留 Do / Mi 两个超大按钮，大白话提示取代术语。训练内容仍基于 functional-ear-trainer（GPL-3.0）。"
+          gh release upload v1.3.1 TingGe-v1.3.1-unsigned.ipa --clobber

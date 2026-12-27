@@ -43,6 +43,7 @@ const headInject = `  <meta name="apple-mobile-web-app-capable" content="yes">
   <link rel="icon" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="stylesheet" href="ios-patch.css">
+  <link rel="stylesheet" href="ios-app.css">
   <script src="ios-unlock.js"></script>
   <script src="ios-native-audio.js"></script>
   <script src="ios-zh.js"></script>
@@ -55,17 +56,19 @@ html = html.replace(/\s*<script src="ios-unlock.js"><\/script>\s*(?=<\/body>)/, 
 if (!html.includes('<script src="app.js"></script>')) throw new Error('app.js script tag not found');
 html = html.replace(
   '<script src="app.js"></script>',
-  '<script src="app.js"></script>\n  <script src="ios-tutor.js"></script>'
+  '<script src="app.js"></script>\n  <script src="ios-tutor.js"></script>\n  <script src="ios-guide.js"></script>'
 );
 fs.writeFileSync(path.join(OUT, 'index.html'), html, 'utf8');
 
 fs.copyFileSync(path.join(ROOT, 'tools', 'ios-patch.css'), path.join(OUT, 'ios-patch.css'));
+fs.copyFileSync(path.join(ROOT, 'tools', 'ios-app.css'), path.join(OUT, 'ios-app.css'));
 const silentUri = fs.readFileSync(path.join(ROOT, 'tools', 'silent-wav.b64'), 'utf8').trim();
 const unlockSrc = fs.readFileSync(path.join(ROOT, 'tools', 'ios-unlock.js'), 'utf8').replace('__SILENT_URI__', silentUri);
 fs.writeFileSync(path.join(OUT, 'ios-unlock.js'), unlockSrc, 'utf8');
 fs.copyFileSync(path.join(ROOT, 'tools', 'ios-native-audio.js'), path.join(OUT, 'ios-native-audio.js'));
 fs.copyFileSync(path.join(ROOT, 'tools', 'ios-zh.js'), path.join(OUT, 'ios-zh.js'));
 fs.copyFileSync(path.join(ROOT, 'tools', 'ios-tutor.js'), path.join(OUT, 'ios-tutor.js'));
+fs.copyFileSync(path.join(ROOT, 'tools', 'ios-guide.js'), path.join(OUT, 'ios-guide.js'));
 
 // 原生 AVAudioEngine 使用的 Salamander 真实钢琴采样（30 个 MP3，约 2MB）
 copyDir(path.join(ROOT, 'samples'), path.join(OUT, 'samples'));
